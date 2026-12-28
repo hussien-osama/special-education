@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>special-education</title>
   <link rel="stylesheet" href="index.css">
+  <style>
+    .tab { display: none; }
+    .tab:target { display: block; }
+    main:has(.tab:target) .welcome { display: none; }
+  </style>
 </head>
 <body>
   <header>
@@ -17,13 +22,22 @@
   </header>
 
   <main>
-    <h1>اهلا بيك</h1>
-    <h2 id="materials">المواد</h2>
-    <p>قريباً</p>
-    <h2 id="contests">المسابقات</h2>
-    <p>قريباً</p>
-    <h2 id="exams">الاختبارات</h2>
-    <p>قريباً</p>
+    <h1 class="welcome">اهلا بيك</h1>
+
+    <div class="tab" id="materials">
+      <h2>المواد</h2>
+      <p>قريبا</p>
+	</div> 
+
+    <div class="tab" id="contests">
+      <h2>المسابقات</h2>
+      <p>قريباً</p>
+    </div>
+
+    <div class="tab" id="exams">
+      <h2>الاختبارات</h2>
+      <p>قريباً</p>
+    </div>
   </main>
 
   <script src="theme.js"></script>
