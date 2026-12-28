@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BDA - منصة تعليمية</title>
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <header>
+    <h1>special-education</h1>
+    <nav>
+      <a href="index.html">الصفحة الرئيسية</a>
+      <a href="#classes">الصفوف الدراسية</a>
+      <a href="#subjects">المواد</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>اهلا بيك في</h1>
+    <p>منصتنا التعليمية</p>
+    <button id="openLogin">ادخل</button>
+
+    <dialog id="loginBox">
+      <form id="loginForm">
+        <h2>تسجيل الدخول</h2>
+        <input type="email" id="email" placeholder="الإيميل" required>
+        <input type="password" id="password" placeholder="كلمة السر (6 على الأقل)" minlength="6" required>
+        <button type="submit">دخول</button>
+        <button type="button" id="signup">حساب جديد</button>
+        <button type="button" id="closeLogin">إلغاء</button>
+      </form>
+    </dialog>
+  </main>
+
+  <script src="script.js"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword }
+      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const auth = getAuth(initializeApp({
+      apiKey: "AIzaSyAH6P_r1t5zmFRMDnIitWJ-RI9POXLpnJQ",
+      authDomain: "brand-89e56.firebaseapp.com",
+      projectId: "brand-89e56",
+      appId: "1:269827073404:web:6fd131b400bb6fc877f0f9"
+    }));
+    const box = document.getElementById('loginBox');
+    const form = document.getElementById('loginForm');
+
+    document.getElementById('openLogin').onclick = () => box.showModal();
+    document.getElementById('closeLogin').onclick = () => box.close();
+
+    function run(action) {
+      if (!form.reportValidity()) return;
+      action(auth, document.getElementById('email').value, document.getElementById('password').value)
+        .then(() => location.href = 'main.html')
+        .catch(error => alert('حصل خطأ: ' + error.code));
+    }
+
+    form.onsubmit = e => { e.preventDefault(); run(signInWithEmailAndPassword); };
+    document.getElementById('signup').onclick = () => run(createUserWithEmailAndPassword);
+  </script>
+<script src="theme.js"></script><script src="theme.js"></script></body>
+</html>
