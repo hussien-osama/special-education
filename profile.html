@@ -8,10 +8,11 @@
   <style>
     [hidden] { display: none !important; }
     .profile { width: 100%; max-width: 420px; margin: auto; box-sizing: border-box; cursor: default; }
-    .row { display: flex; justify-content: space-between; gap: 15px; padding: 14px 0;
-           border-bottom: 1px solid rgba(217,179,108,.25); overflow-wrap: anywhere; }
+    .row { display: flex; justify-content: space-between; gap: 15px; padding: 14px 0; }
     .row b { color: #D9B36C; }
     #pic { width: 130px; height: 130px; border-radius: 50%; object-fit: cover; border: 3px solid #D9B36C; }
+    select { display: block; width: 265px; margin: 12px auto; padding: 12px; border-radius: 10px;
+             background: #101827; color: white; font-family: inherit; }
   </style>
 </head>
 <body>
@@ -22,11 +23,11 @@
 
   <main>
     <div class="card profile" id="view" hidden>
-      <img id="pic" alt="صورة البروفايل">
-      <br>
+      <img id="pic" alt="صورة البروفايل"><br>
       <button id="change">تغيير الصورة</button>
       <input type="file" id="file" accept="image/*" hidden>
       <h2 id="vName"></h2>
+      <div class="row"><b>النظام</b><span id="vSystem"></span></div>
       <div class="row"><b>الصف</b><span id="vGrade"></span></div>
       <div class="row"><b>الإيميل</b><span id="vMail"></span></div>
       <button id="edit">تعديل</button>
@@ -35,7 +36,17 @@
     <form id="form" hidden>
       <h2>اكتب بياناتك</h2>
       <input id="name" placeholder="الاسم" required>
-      <input id="grade" placeholder="الصف" required>
+      <select id="system" required>
+        <option value="">عربي ولا لغات؟</option>
+        <option>عربي</option>
+        <option>لغات</option>
+      </select>
+      <select id="grade" required>
+        <option value="">اختار صفك</option>
+        <option>الأول الاعدادي</option>
+        <option>الثاني الاعدادي</option>
+        <option>الثالث الاعدادي</option>
+      </select>
       <button>حفظ</button>
     </form>
   </main>
@@ -53,19 +64,28 @@
     });
     const db = getFirestore(app);
     const $ = id => document.getElementById(id);
-    const empty = 'data:image/svg+xml,' + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="50" y="68" font-size="55" text-anchor="middle">👤</text></svg>');
+    let data = {};
 
-    function show(data) {
+    function fill() {
+      $('name').value = data.name || '';
+      $('system').value = data.system || '';
+      $('grade').value = data.grade || '';
+      $('view').hidden = true;
+      $('form').hidden = false;
+    }
+
+    function show() {
+      if (!data.system) return fill();
       $('vName').textContent = data.name;
+      $('vSystem').textContent = data.system;
       $('vGrade').textContent = data.grade;
       $('vMail').textContent = data.email;
-      $('pic').src = data.photo || empty;
+      $('pic').hidden = !data.photo;
+      if (data.photo) $('pic').src = data.photo;
       $('view').hidden = false;
       $('form').hidden = true;
     }
 
-    // بيقص الصورة مربع ويصغرها
     async function shrink(file) {
       const img = await createImageBitmap(file);
       const canvas = document.createElement('canvas');
@@ -79,18 +99,16 @@
     onAuthStateChanged(getAuth(app), async user => {
       if (!user) { location.href = 'index.html'; return; }
       const ref = doc(db, 'users', user.uid);
-      let data;
 
       async function save(changes) {
         const next = { ...data, ...changes, email: user.email };
-        try { await setDoc(ref, next); data = next; show(data); }
+        try { await setDoc(ref, next); data = next; show(); }
         catch (e) { alert('حصل خطأ: ' + e.code); }
       }
 
       try {
-        data = (await getDoc(ref)).data();
-        if (data) show(data);
-        else $('form').hidden = false;
+        data = (await getDoc(ref)).data() || {};
+        show();
       } catch (e) { alert('حصل خطأ: ' + e.code); }
 
       $('change').onclick = () => $('file').click();
@@ -98,19 +116,12 @@
         const file = $('file').files[0];
         if (!file) return;
         try { await save({ photo: await shrink(file) }); }
-        catch (e) { alert('الصورة دي مش نافعة، جرب صورة تانية'); }
+        catch (e) { alert('الصورة دي مش نافعة، جرب غيرها'); }
       };
-
-      $('edit').onclick = () => {
-        $('name').value = data.name;
-        $('grade').value = data.grade;
-        $('view').hidden = true;
-        $('form').hidden = false;
-      };
-
+      $('edit').onclick = fill;
       $('form').onsubmit = e => {
         e.preventDefault();
-        save({ name: $('name').value, grade: $('grade').value });
+        save({ name: $('name').value, system: $('system').value, grade: $('grade').value });
       };
     });
   </script>

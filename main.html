@@ -15,52 +15,66 @@
   <header>
     <h1 dir="ltr">special-education</h1>
     <nav>
+      <a href="#">الرئيسية</a>
       <a href="#materials">المواد</a>
       <a href="#contests">المسابقات</a>
       <a href="#exams">الاختبارات</a>
-	  <a href="#" id="logout">تسجيل خروج</a>
-	  <a href="index.html?stay"><button style="font-size:13px; padding:4px 14px;">أول صفحة</button></a>
-	  <a href="profile.html">ملفي</a>
+      <a href="profile.html">ملفي</a>
+      <a href="#" id="logout">خروج</a>
     </nav>
   </header>
 
   <main>
     <h1 class="welcome">اهلا بيك</h1>
-
     <div class="tab" id="materials">
-      <h2>المواد</h2>
-      <p>قريبا</p>
-	</div> 
-
-    <div class="tab" id="contests">
-      <h2>المسابقات</h2>
-      <p>قريباً</p>
+      <h2 id="title">المواد</h2>
+      <section class="cards" id="list">جاري التحميل...</section>
     </div>
-
-    <div class="tab" id="exams">
-      <h2>الاختبارات</h2>
-      <p>قريباً</p>
-    </div>
+    <div class="tab" id="contests"><h2>المسابقات</h2><p>قريباً</p></div>
+    <div class="tab" id="exams"><h2>الاختبارات</h2><p>قريباً</p></div>
   </main>
 
-  <script src="theme.js"></script>
-  
   <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  const auth = getAuth(initializeApp({
-    apiKey: "AIzaSyAH6P_r1t5zmFRMDnIitWJ-RI9POXLpnJQ",
-    authDomain: "brand-89e56.firebaseapp.com",
-    projectId: "brand-89e56",
-    appId: "1:269827073404:web:6fd131b400bb6fc877f0f9"
-  }));
+    const app = initializeApp({
+      apiKey: "AIzaSyAH6P_r1t5zmFRMDnIitWJ-RI9POXLpnJQ",
+      authDomain: "brand-89e56.firebaseapp.com",
+      projectId: "brand-89e56",
+      appId: "1:269827073404:web:6fd131b400bb6fc877f0f9"
+    });
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const $ = id => document.getElementById(id);
 
-  document.getElementById('logout').onclick = async e => {
-    e.preventDefault();
-    await signOut(auth);
-    location.href = 'index.html';
-  };
-</script>
+    // عدّل المواد من هنا
+    const subjects = {
+      'عربي': ['اللغة العربية', 'اللغة الإنجليزية', 'الرياضيات', 'العلوم', 'الدراسات الاجتماعية', 'التربية الدينية'],
+      'لغات': ['اللغة العربية', 'English', 'Math', 'Science', 'الدراسات الاجتماعية', 'التربية الدينية']
+    };
+
+    onAuthStateChanged(auth, async user => {
+      if (!user) { location.href = 'index.html'; return; }
+      try {
+        const data = (await getDoc(doc(db, 'users', user.uid))).data();
+        const list = subjects[data?.system];
+        if (!list) {
+          $('list').innerHTML = '<a href="profile.html"><button>اختار نظامك وصفك من ملفي</button></a>';
+          return;
+        }
+        $('title').textContent = 'مواد ' + data.grade + ' - ' + data.system;
+        $('list').innerHTML = list.map(s => `<div class="card"><h2>${s}</h2></div>`).join('');
+      } catch (e) { $('list').textContent = 'حصل خطأ: ' + e.code; }
+    });
+
+    $('logout').onclick = async e => {
+      e.preventDefault();
+      await signOut(auth);
+      location.href = 'index.html';
+    };
+  </script>
+  <script src="theme.js"></script>
 </body>
 </html>
