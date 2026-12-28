@@ -11,7 +11,7 @@
     .row { display: flex; justify-content: space-between; gap: 15px; padding: 14px 0;
            border-bottom: 1px solid rgba(217,179,108,.25); overflow-wrap: anywhere; }
     .row b { color: #D9B36C; }
-    .avatar { font-size: 60px; }
+    #pic { width: 130px; height: 130px; border-radius: 50%; object-fit: cover; border: 3px solid #D9B36C; }
   </style>
 </head>
 <body>
@@ -22,7 +22,10 @@
 
   <main>
     <div class="card profile" id="view" hidden>
-      <div class="avatar">👤</div>
+      <img id="pic" alt="صورة البروفايل">
+      <br>
+      <button id="change">تغيير الصورة</button>
+      <input type="file" id="file" accept="image/*" hidden>
       <h2 id="vName"></h2>
       <div class="row"><b>الصف</b><span id="vGrade"></span></div>
       <div class="row"><b>الإيميل</b><span id="vMail"></span></div>
@@ -50,37 +53,64 @@
     });
     const db = getFirestore(app);
     const $ = id => document.getElementById(id);
+    const empty = 'data:image/svg+xml,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="50" y="68" font-size="55" text-anchor="middle">👤</text></svg>');
 
-    function show(data, email) {
+    function show(data) {
       $('vName').textContent = data.name;
       $('vGrade').textContent = data.grade;
-      $('vMail').textContent = email;
+      $('vMail').textContent = data.email;
+      $('pic').src = data.photo || empty;
       $('view').hidden = false;
       $('form').hidden = true;
+    }
+
+    // بيقص الصورة مربع ويصغرها
+    async function shrink(file) {
+      const img = await createImageBitmap(file);
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 200;
+      const side = Math.min(img.width, img.height);
+      canvas.getContext('2d').drawImage(img,
+        (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 200, 200);
+      return canvas.toDataURL('image/jpeg', 0.8);
     }
 
     onAuthStateChanged(getAuth(app), async user => {
       if (!user) { location.href = 'index.html'; return; }
       const ref = doc(db, 'users', user.uid);
+      let data;
+
+      async function save(changes) {
+        const next = { ...data, ...changes, email: user.email };
+        try { await setDoc(ref, next); data = next; show(data); }
+        catch (e) { alert('حصل خطأ: ' + e.code); }
+      }
 
       try {
-        const data = (await getDoc(ref)).data();
-        if (data) show(data, user.email);
+        data = (await getDoc(ref)).data();
+        if (data) show(data);
         else $('form').hidden = false;
       } catch (e) { alert('حصل خطأ: ' + e.code); }
 
+      $('change').onclick = () => $('file').click();
+      $('file').onchange = async () => {
+        const file = $('file').files[0];
+        if (!file) return;
+        try { await save({ photo: await shrink(file) }); }
+        catch (e) { alert('الصورة دي مش نافعة، جرب صورة تانية'); }
+      };
+
       $('edit').onclick = () => {
-        $('name').value = $('vName').textContent;
-        $('grade').value = $('vGrade').textContent;
+        $('name').value = data.name;
+        $('grade').value = data.grade;
         $('view').hidden = true;
         $('form').hidden = false;
       };
 
-      $('form').onsubmit = async e => {
+      $('form').onsubmit = e => {
         e.preventDefault();
-        const data = { name: $('name').value, grade: $('grade').value, email: user.email };
-        try { await setDoc(ref, data); show(data, user.email); }
-        catch (err) { alert('حصل خطأ: ' + err.code); }
+        save({ name: $('name').value, grade: $('grade').value });
       };
     });
   </script>
