@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ملفي الشخصي</title>
   <link rel="stylesheet" href="index.css">
+  <style>
+    [hidden] { display: none !important; }
+    .profile { width: 100%; max-width: 420px; margin: auto; box-sizing: border-box; cursor: default; }
+    .row { display: flex; justify-content: space-between; gap: 15px; padding: 14px 0;
+           border-bottom: 1px solid rgba(217,179,108,.25); overflow-wrap: anywhere; }
+    .row b { color: #D9B36C; }
+    .avatar { font-size: 60px; }
+  </style>
 </head>
 <body>
   <header>
@@ -13,12 +21,19 @@
   </header>
 
   <main>
-    <h2>ملفي الشخصي</h2>
-    <p id="mail"></p>
-    <form id="form">
+    <div class="card profile" id="view" hidden>
+      <div class="avatar">👤</div>
+      <h2 id="vName"></h2>
+      <div class="row"><b>الصف</b><span id="vGrade"></span></div>
+      <div class="row"><b>الإيميل</b><span id="vMail"></span></div>
+      <button id="edit">تعديل</button>
+    </div>
+
+    <form id="form" hidden>
+      <h2>اكتب بياناتك</h2>
       <input id="name" placeholder="الاسم" required>
       <input id="grade" placeholder="الصف" required>
-      <button id="save" disabled>حفظ</button>
+      <button>حفظ</button>
     </form>
   </main>
 
@@ -36,25 +51,39 @@
     const db = getFirestore(app);
     const $ = id => document.getElementById(id);
 
+    function show(data, email) {
+      $('vName').textContent = data.name;
+      $('vGrade').textContent = data.grade;
+      $('vMail').textContent = email;
+      $('view').hidden = false;
+      $('form').hidden = true;
+    }
+
     onAuthStateChanged(getAuth(app), async user => {
       if (!user) { location.href = 'index.html'; return; }
-      $('mail').textContent = user.email;
       const ref = doc(db, 'users', user.uid);
 
       try {
         const data = (await getDoc(ref)).data();
-        if (data) { $('name').value = data.name; $('grade').value = data.grade; }
-        $('save').disabled = false;
+        if (data) show(data, user.email);
+        else $('form').hidden = false;
       } catch (e) { alert('حصل خطأ: ' + e.code); }
+
+      $('edit').onclick = () => {
+        $('name').value = $('vName').textContent;
+        $('grade').value = $('vGrade').textContent;
+        $('view').hidden = true;
+        $('form').hidden = false;
+      };
 
       $('form').onsubmit = async e => {
         e.preventDefault();
-        try {
-          await setDoc(ref, { name: $('name').value, grade: $('grade').value, email: user.email });
-          alert('اتحفظ');
-        } catch (err) { alert('حصل خطأ: ' + err.code); }
+        const data = { name: $('name').value, grade: $('grade').value, email: user.email };
+        try { await setDoc(ref, data); show(data, user.email); }
+        catch (err) { alert('حصل خطأ: ' + err.code); }
       };
     });
   </script>
   <script src="theme.js"></script>
 </body>
+</html>
