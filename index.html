@@ -3,17 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BDA - منصة تعليمية</title>
+  <title>special-education</title>
   <link rel="stylesheet" href="index.css">
 </head>
 <body>
   <header>
-    <h1>special-education</h1>
-    <nav>
-      <a href="index.html">الصفحة الرئيسية</a>
-      <a href="#classes">الصفوف الدراسية</a>
-      <a href="#subjects">المواد</a>
-    </nav>
+    <h1 dir="ltr">special-education</h1>
   </header>
 
   <main>
@@ -33,10 +28,9 @@
     </dialog>
   </main>
 
-  <script src="script.js"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword }
+    import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword }
       from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     const auth = getAuth(initializeApp({
@@ -45,21 +39,25 @@
       projectId: "brand-89e56",
       appId: "1:269827073404:web:6fd131b400bb6fc877f0f9"
     }));
-    const box = document.getElementById('loginBox');
-    const form = document.getElementById('loginForm');
+    const $ = id => document.getElementById(id);
 
-    document.getElementById('openLogin').onclick = () => box.showModal();
-    document.getElementById('closeLogin').onclick = () => box.close();
+    // لو مسجل قبل كده يدخل على طول
+       onAuthStateChanged(auth, user => {
+      if (user && !location.search.includes('stay')) location.replace('main.html');
+    });;
+
+      $('openLogin').onclick = () =>
+      auth.currentUser ? location.href = 'main.html' : $('loginBox').showModal();
+    $('closeLogin').onclick = () => $('loginBox').close();
 
     function run(action) {
-      if (!form.reportValidity()) return;
-      action(auth, document.getElementById('email').value, document.getElementById('password').value)
-        .then(() => location.href = 'main.html')
+      if (!$('loginForm').reportValidity()) return;
+      action(auth, $('email').value, $('password').value)
         .catch(error => alert('حصل خطأ: ' + error.code));
     }
-
-    form.onsubmit = e => { e.preventDefault(); run(signInWithEmailAndPassword); };
-    document.getElementById('signup').onclick = () => run(createUserWithEmailAndPassword);
+    $('loginForm').onsubmit = e => { e.preventDefault(); run(signInWithEmailAndPassword); };
+    $('signup').onclick = () => run(createUserWithEmailAndPassword);
   </script>
-<script src="theme.js"></script><script src="theme.js"></script></body>
+  <script src="theme.js"></script>
+</body>
 </html>

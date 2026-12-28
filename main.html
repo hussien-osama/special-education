@@ -18,6 +18,9 @@
       <a href="#materials">المواد</a>
       <a href="#contests">المسابقات</a>
       <a href="#exams">الاختبارات</a>
+	  <a href="#" id="logout">تسجيل خروج</a>
+	  <a href="index.html?stay"><button style="font-size:13px; padding:4px 14px;">أول صفحة</button></a>
+	  <a href="profile.html">ملفي</a>
     </nav>
   </header>
 
@@ -41,5 +44,23 @@
   </main>
 
   <script src="theme.js"></script>
+  
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  const auth = getAuth(initializeApp({
+    apiKey: "AIzaSyAH6P_r1t5zmFRMDnIitWJ-RI9POXLpnJQ",
+    authDomain: "brand-89e56.firebaseapp.com",
+    projectId: "brand-89e56",
+    appId: "1:269827073404:web:6fd131b400bb6fc877f0f9"
+  }));
+
+  document.getElementById('logout').onclick = async e => {
+    e.preventDefault();
+    await signOut(auth);
+    location.href = 'index.html';
+  };
+</script>
 </body>
 </html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ملفي الشخصي</title>
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <header>
+    <h1 dir="ltr">special-education</h1>
+    <nav><a href="main.html">رجوع</a></nav>
+  </header>
+
+  <main>
+    <h2>ملفي الشخصي</h2>
+    <p id="mail"></p>
+    <form id="form">
+      <input id="name" placeholder="الاسم" required>
+      <input id="grade" placeholder="الصف" required>
+      <button id="save" disabled>حفظ</button>
+    </form>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const app = initializeApp({
+      apiKey: "AIzaSyAH6P_r1t5zmFRMDnIitWJ-RI9POXLpnJQ",
+      authDomain: "brand-89e56.firebaseapp.com",
+      projectId: "brand-89e56",
+      appId: "1:269827073404:web:6fd131b400bb6fc877f0f9"
+    });
+    const db = getFirestore(app);
+    const $ = id => document.getElementById(id);
+
+    onAuthStateChanged(getAuth(app), async user => {
+      if (!user) { location.href = 'index.html'; return; }
+      $('mail').textContent = user.email;
+      const ref = doc(db, 'users', user.uid);
+
+      try {
+        const data = (await getDoc(ref)).data();
+        if (data) { $('name').value = data.name; $('grade').value = data.grade; }
+        $('save').disabled = false;
+      } catch (e) { alert('حصل خطأ: ' + e.code); }
+
+      $('form').onsubmit = async e => {
+        e.preventDefault();
+        try {
+          await setDoc(ref, { name: $('name').value, grade: $('grade').value, email: user.email });
+          alert('اتحفظ');
+        } catch (err) { alert('حصل خطأ: ' + err.code); }
+      };
+    });
+  </script>
+  <script src="theme.js"></script>
+</body>
