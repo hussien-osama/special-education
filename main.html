@@ -61,7 +61,8 @@
         const data = (await getDoc(doc(db, 'users', user.uid))).data();
         const list = subjects[data?.system];
         if (!list) {
-          $('list').innerHTML = '<a href="profile.html"><button>اختار نظامك وصفك من ملفي</button></a>';
+                $('list').innerHTML = list.map(s => `<a class="card" style="color:inherit;text-decoration:none"
+          href="subject.html?grade=${encodeURIComponent(data.grade + ' - ' + data.system)}&subject=${encodeURIComponent(s)}"><h2>${s}</h2></a>`).join('');
           return;
         }
         $('title').textContent = 'مواد ' + data.grade + ' - ' + data.system;

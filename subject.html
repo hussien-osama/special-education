@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ملفات المادة</title>
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <header>
+    <h1 dir="ltr">special-education</h1>
+    <nav><a href="main.html#materials">رجوع</a></nav>
+  </header>
+  <main>
+    <h2 id="title"></h2>
+    <form id="form" hidden>
+      <input id="name" placeholder="اسم الملف" required>
+      <input id="url" type="url" placeholder="لينك Google Drive" required>
+      <button>إضافة</button>
+    </form>
+    <section class="cards" id="list">جاري التحميل...</section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, where }
+      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const ADMIN =<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ملفات المادة</title>
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <header>
+    <h1 dir="ltr">special-education</h1>
+    <nav><a href="main.html#materials">رجوع</a></nav>
+  </header>
+  <main>
+    <h2 id="title"></h2>
+    <form id="form" hidden>
+      <input id="name" placeholder="اسم الملف" required>
+      <input id="url" type="url" placeholder="لينك Google Drive" required>
+      <button>إضافة</button>
+    </form>
+    <section class="cards" id="list">جاري التحميل...</section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, where }
+      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const ADMIN = <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ملفات المادة</title>
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <header>
+    <h1 dir="ltr">special-education</h1>
+    <nav><a href="main.html#materials">رجوع</a></nav>
+  </header>
+  <main>
+    <h2 id="title"></h2>
+    <form id="form" hidden>
+      <input id="name" placeholder="اسم الملف" required>
+      <input id="url" type="url" placeholder="لينك Google Drive" required>
+      <button>إضافة</button>
+    </form>
+    <section class="cards" id="list">جاري التحميل...</section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, where }
+      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const ADMIN = nOlACy0OoKdXEFTGcEEhz4ZcuUv2;
+
+    const app = initializeApp({
+      apiKey: "AIzaSyAH6P_r1t5zmFRMDnIitWJ-RI9POXLpnJQ",
+      authDomain: "brand-89e56.firebaseapp.com",
+      projectId: "brand-89e56",
+      appId: "1:269827073404:web:6fd131b400bb6fc877f0f9"
+    });
+    const db = getFirestore(app);
+    const $ = id => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
+    const grade = params.get('grade'), subject = params.get('subject');
+    $('title').textContent = subject + ' - ' + grade;
+
+    onAuthStateChanged(getAuth(app), user => {
+      if (!user) { location.href = 'index.html'; return; }
+      const admin = user.uid === ADMIN;
+      $('form').hidden = !admin;
+
+      async function load() {
+        try {
+          const snap = await getDocs(query(collection(db, 'lessons'),
+            where('grade', '==', grade), where('subject', '==', subject)));
+          $('list').textContent = snap.empty ? 'لسه مفيش ملفات' : '';
+          snap.forEach(item => {
+            const data = item.data();
+            const box = document.createElement('div');
+            box.className = 'card';
+            const a = document.createElement('a');
+            a.textContent = data.title;
+            a.href = data.url.startsWith('https://') ? data.url : '#';
+            a.target = '_blank';
+            a.style.color = '#D9B36C';
+            box.append(a);
+            if (admin) {
+              const del = document.createElement('button');
+              del.textContent = 'حذف';
+              del.onclick = async () => {
+                try { await deleteDoc(doc(db, 'lessons', item.id)); load(); }
+                catch (e) { alert(e.code); }
+              };
+              box.append(document.createElement('br'), del);
+            }
+            $('list').append(box);
+          });
+        } catch (e) { $('list').textContent = 'حصل خطأ: ' + e.code; }
+      }
+
+      $('form').onsubmit = async e => {
+        e.preventDefault();
+        try {
+          await addDoc(collection(db, 'lessons'),
+            { grade, subject, title: $('name').value, url: $('url').value });
+          e.target.reset();
+          load();
+        } catch (err) { alert('حصل خطأ: ' + err.code); }
+      };
+      load();
+    });
+  </script>
+  <script src="theme.js"></script>
+</body>
+</html>;
+
+    const app = initializeApp({
+      apiKey: "AIzaSyAH6P_r1t5zmFRMDnIitWJ-RI9POXLpnJQ",
+      authDomain: "brand-89e56.firebaseapp.com",
+      projectId: "brand-89e56",
+      appId: "1:269827073404:web:6fd131b400bb6fc877f0f9"
+    });
+    const db = getFirestore(app);
+    const $ = id => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
+    const grade = params.get('grade'), subject = params.get('subject');
+    $('title').textContent = subject + ' - ' + grade;
+
+    onAuthStateChanged(getAuth(app), user => {
+      if (!user) { location.href = 'index.html'; return; }
+      const admin = user.uid === ADMIN;
+      $('form').hidden = !admin;
+
+      async function load() {
+        try {
+          const snap = await getDocs(query(collection(db, 'lessons'),
+            where('grade', '==', grade), where('subject', '==', subject)));
+          $('list').textContent = snap.empty ? 'لسه مفيش ملفات' : '';
+          snap.forEach(item => {
+            const data = item.data();
+            const box = document.createElement('div');
+            box.className = 'card';
+            const a = document.createElement('a');
+            a.textContent = data.title;
+            a.href = data.url.startsWith('https://') ? data.url : '#';
+            a.target = '_blank';
+            a.style.color = '#D9B36C';
+            box.append(a);
+            if (admin) {
+              const del = document.createElement('button');
+              del.textContent = 'حذف';
+              del.onclick = async () => {
+                try { await deleteDoc(doc(db, 'lessons', item.id)); load(); }
+                catch (e) { alert(e.code); }
+              };
+              box.append(document.createElement('br'), del);
+            }
+            $('list').append(box);
+          });
+        } catch (e) { $('list').textContent = 'حصل خطأ: ' + e.code; }
+      }
+
+      $('form').onsubmit = async e => {
+        e.preventDefault();
+        try {
+          await addDoc(collection(db, 'lessons'),
+            { grade, subject, title: $('name').value, url: $('url').value });
+          e.target.reset();
+          load();
+        } catch (err) { alert('حصل خطأ: ' + err.code); }
+      };
+      load();
+    });
+  </script>
+  <script src="theme.js"></script>
+</body>
+</html>;
+
+    const app = initializeApp({
+      apiKey: "AIzaSyAH6P_r1t5zmFRMDnIitWJ-RI9POXLpnJQ",
+      authDomain: "brand-89e56.firebaseapp.com",
+      projectId: "brand-89e56",
+      appId: "1:269827073404:web:6fd131b400bb6fc877f0f9"
+    });
+    const db = getFirestore(app);
+    const $ = id => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
+    const grade = params.get('grade'), subject = params.get('subject');
+    $('title').textContent = subject + ' - ' + grade;
+
+    onAuthStateChanged(getAuth(app), user => {
+      if (!user) { location.href = 'index.html'; return; }
+      const admin = user.uid === ADMIN;
+      $('form').hidden = !admin;
+
+      async function load() {
+        try {
+          const snap = await getDocs(query(collection(db, 'lessons'),
+            where('grade', '==', grade), where('subject', '==', subject)));
+          $('list').textContent = snap.empty ? 'لسه مفيش ملفات' : '';
+          snap.forEach(item => {
+            const data = item.data();
+            const box = document.createElement('div');
+            box.className = 'card';
+            const a = document.createElement('a');
+            a.textContent = data.title;
+            a.href = data.url.startsWith('https://') ? data.url : '#';
+            a.target = '_blank';
+            a.style.color = '#D9B36C';
+            box.append(a);
+            if (admin) {
+              const del = document.createElement('button');
+              del.textContent = 'حذف';
+              del.onclick = async () => {
+                try { await deleteDoc(doc(db, 'lessons', item.id)); load(); }
+                catch (e) { alert(e.code); }
+              };
+              box.append(document.createElement('br'), del);
+            }
+            $('list').append(box);
+          });
+        } catch (e) { $('list').textContent = 'حصل خطأ: ' + e.code; }
+      }
+
+      $('form').onsubmit = async e => {
+        e.preventDefault();
+        try {
+          await addDoc(collection(db, 'lessons'),
+            { grade, subject, title: $('name').value, url: $('url').value });
+          e.target.reset();
+          load();
+        } catch (err) { alert('حصل خطأ: ' + err.code); }
+      };
+      load();
+    });
+  </script>
+  <script src="theme.js"></script>
+</body>
+</html>
