@@ -2,10 +2,6 @@ const footer = document.createElement('footer');
 footer.innerHTML = `
   <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:40px">
     <div>
-      <h3 style="color:#D9B36C">صباحك فل</h3>
-      <p>special-education طلبة الإعدادي.</p>
-    </div>
-    <div>
       <h3 style="color:#D9B36C">تواصل مع المطور</h3>
       <p>[01123076590]للتواصل واتساب</p>
     </div>
