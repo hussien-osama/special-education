@@ -6,9 +6,6 @@ footer.innerHTML = `
       <p>special-education</p>
     </div>
     <div>
-      <h3 style="color:#D9B36C">روابط</h3>
-    </div>
-    <div>
       <h3 style="color:#D9B36C">تواصل مع المطور</h3>
       <p>[01123076590]للتواصل واتساب</p>
     </div>
