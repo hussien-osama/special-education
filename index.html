@@ -12,7 +12,7 @@
   </header>
 
   <main>
-    <h1>اهلا بيك في</h1>
+    <h1>اهلا بيك في special-education</h1>
     <p>منصتنا التعليمية</p>
     <button id="openLogin">ادخل</button>
 
@@ -23,6 +23,7 @@
         <input type="password" id="password" placeholder="كلمة السر (6 على الأقل)" minlength="6" required>
         <button type="submit">دخول</button>
         <button type="button" id="signup">حساب جديد</button>
+        <button type="button" id="google">الدخول بحساب جوجل</button>
         <button type="button" id="closeLogin">إلغاء</button>
       </form>
     </dialog>
@@ -30,7 +31,8 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword }
+    import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+             GoogleAuthProvider, signInWithPopup }
       from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     const auth = getAuth(initializeApp({
@@ -40,20 +42,20 @@
       appId: "1:269827073404:web:6fd131b400bb6fc877f0f9"
     }));
     const $ = id => document.getElementById(id);
+    const fail = e => alert('حصل خطأ: ' + e.code);
 
-    // لو مسجل قبل كده يدخل على طول
-       onAuthStateChanged(auth, user => {
+    onAuthStateChanged(auth, user => {
       if (user && !location.search.includes('stay')) location.replace('main.html');
-    });;
+    });
 
-      $('openLogin').onclick = () =>
+    $('openLogin').onclick = () =>
       auth.currentUser ? location.href = 'main.html' : $('loginBox').showModal();
     $('closeLogin').onclick = () => $('loginBox').close();
+    $('google').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(fail);
 
     function run(action) {
       if (!$('loginForm').reportValidity()) return;
-      action(auth, $('email').value, $('password').value)
-        .catch(error => alert('حصل خطأ: ' + error.code));
+      action(auth, $('email').value, $('password').value).catch(fail);
     }
     $('loginForm').onsubmit = e => { e.preventDefault(); run(signInWithEmailAndPassword); };
     $('signup').onclick = () => run(createUserWithEmailAndPassword);
