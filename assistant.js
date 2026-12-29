@@ -11,7 +11,7 @@ const answers = [
 
 const box = document.createElement('div');
 box.innerHTML = `
-  <button id="aBtn" style="position:fixed;bottom:20px;right:20px">💬 احمو</button>
+  <button id="aBtn" style="position:fixed;bottom:20px;right:20px">💬 حمو</button>
   <div id="aBox" hidden style="position:fixed;bottom:80px;right:20px;width:280px;max-width:85%;background:#172338;color:white;border:1px solid #D9B36C;border-radius:15px;padding:12px;z-index:10">
     <div id="aLog" style="height:220px;overflow-y:auto;text-align:right"><p>أنا مساعد الموقع، اسألني 👋</p></div>
     <form id="aForm"><input id="aIn" placeholder="اكتب سؤالك" style="width:100%;box-sizing:border-box"></form>
