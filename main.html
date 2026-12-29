@@ -9,6 +9,7 @@
     .tab { display: none; }
     .tab:target { display: block; }
     main:has(.tab:target) .welcome { display: none; }
+    a.card { color: inherit; text-decoration: none; }
   </style>
 </head>
 <body>
@@ -61,12 +62,14 @@
         const data = (await getDoc(doc(db, 'users', user.uid))).data();
         const list = subjects[data?.system];
         if (!list) {
-                $('list').innerHTML = list.map(s => `<a class="card" style="color:inherit;text-decoration:none"
-          href="subject.html?grade=${encodeURIComponent(data.grade + ' - ' + data.system)}&subject=${encodeURIComponent(s)}"><h2>${s}</h2></a>`).join('');
+          $('list').innerHTML = '<a href="profile.html"><button>اختار نظامك وصفك من ملفي</button></a>';
           return;
         }
-        $('title').textContent = 'مواد ' + data.grade + ' - ' + data.system;
-        $('list').innerHTML = list.map(s => `<div class="card"><h2>${s}</h2></div>`).join('');
+        const grade = data.grade + ' - ' + data.system;
+        $('title').textContent = 'مواد ' + grade;
+        $('list').innerHTML = list.map(s =>
+          `<a class="card" href="subject.html?grade=${encodeURIComponent(grade)}&subject=${encodeURIComponent(s)}"><h2>${s}</h2></a>`
+        ).join('');
       } catch (e) { $('list').textContent = 'حصل خطأ: ' + e.code; }
     });
 
