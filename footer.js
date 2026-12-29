@@ -3,12 +3,10 @@ footer.innerHTML = `
   <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:40px">
     <div>
       <h3 style="color:#D9B36C">صباحك فل</h3>
-      <p>special-education طلبة الإعدادي.</p>
+      <p>special-education</p>
     </div>
     <div>
       <h3 style="color:#D9B36C">روابط</h3>
-      <p><a href="main.html#materials" style="color:inherit">المواد</a></p>
-      <p><a href="profile.html" style="color:inherit">ملفي</a></p>
     </div>
     <div>
       <h3 style="color:#D9B36C">تواصل مع المطور</h3>
