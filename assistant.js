@@ -33,7 +33,8 @@ get('aForm').onsubmit = e => {
   const q = get('aIn').value.trim();
   if (!q) return;
   say('👤 ' + q);
-  const found = answers.find(([words]) => words.some(w => q.includes(w)));
+    const clean = t => t.toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+  const found = answers.find(([words]) => words.some(w => clean(q).includes(clean(w))));
   say('🤖 ' + (found ? found[1] : 'معنديش إجابة للسؤال ده لسه، اسأل المدرس.'));
   get('aIn').value = '';
 };
